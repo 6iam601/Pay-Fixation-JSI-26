@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>সশস্ত্র বাহিনী পে-ফিক্সেশন ক্যালকুলেটর (জেএসআই ০১/২০২৬)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"SolaimanLipi"', '"Kalpurush"', '"Nikosh"', 'system-ui', '-apple-system', '"Segoe UI"', 'sans-serif'],
+                    },
+                    colors: {
+                        army: {
+                            50: '#f3f6f4',
+                            100: '#e2eae5',
+                            200: '#c5d5cc',
+                            600: '#2e5a44',
+                            700: '#244836',
+                            800: '#1d3a2c',
+                            900: '#172e23',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html, body {
+            font-family: 'SolaimanLipi', 'Kalpurush', 'Nikosh', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            background-color: #f1f5f9;
+            line-height: 1.7;
+            font-variant-numeric: normal !important;
+        }
+        /* Ensure Bengali digit '১' and all ascenders/descenders never clip */
+        .bn-num, select, option, badge, span, td, th, div, p, h1, h2, h3 {
+            line-height: 1.68;
+            font-variant-numeric: normal !important;
+        }
+        .num-safe {
+            display: inline-block;
+            padding-top: 3px;
+            padding-bottom: 3px;
+            line-height: 1.5;
+        }
+        select {
+            padding-top: 0.65rem !important;
+            padding-bottom: 0.65rem !important;
+            line-height: 1.65 !important;
+        }
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: #ffffff !important;
+            }
+            .print-shadow-none {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-army-600 selection:text-white">
+
+    <!-- Header Section -->
+    <header class="bg-gradient-to-r from-army-900 via-army-800 to-slate-900 text-white shadow-lg border-b-4 border-amber-500">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center shrink-0 text-amber-400">
+                        <!-- Shield / Emblem SVG -->
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <path d="m9 12 2 2 4-4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30 mb-1.5">
+                            জাতীয় বেতনস্কেল ২০২৬ • গেজেট জেএসআই ০১/২০২৬
+                        </div>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                            সশস্ত্র বাহিনী পে-ফিক্সেশন ও বেতন-ভাতা ক্যালকুলেটর
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                            সৈনিক হইতে মাস্টার ওয়ারেন্ট অফিসার (সেনা, নৌ ও বিমানবাহিনীর সমতুল্য পদবিসহ) • <span class="text-amber-300 font-semibold">Created by SIAM</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 no-print self-start md:self-center">
+                    <button onclick="resetForm()" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition flex items-center gap-1.5 border border-white/15">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                        রিসেট
+                    </button>
+                    <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-bold transition flex items-center gap-1.5 shadow-md">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+                        প্রিন্ট / PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Left Column: Input Controls -->
+            <div class="lg:col-span-5 space-y-5 no-print">
+                
+                <!-- Card 1: Rank & Basic Pay Selection -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-army-800 text-white px-5 py-3.5 flex items-center justify-between">
+                        <h2 class="font-semibold text-base flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-amber-500 text-slate-900 text-xs font-bold flex items-center justify-center">১</span>
+                            পদবি ও বর্তমান মূল বেতন নির্বাচন
+                        </h2>
+                        <span class="text-xs text-army-200">৩০ জুন ২০২৬ ভিত্তিক</span>
+                    </div>
+
+                    <div class="p-5 space-y-4">
+                        <!-- Rank Dropdown -->
+                        <div>
+                            <label for="rankSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                পদবি / র‍্যাংক (সমতুল্যসহ) <span class="text-red-500">*</span>
+                            </label>
+                            <select id="rankSelect" onchange="onRankChange()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-army-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-army-600/20 transition">
+                                <option value="sainik">সৈনিক / ওডি / এসি-১ (গ্রেড-১৭ সমতুল্য)</option>
+                                <option value="lcpl">ল্যান্স কর্পোরাল / এবি / এলএসি (গ্রেড-১৪ সমতুল্য)</option>
+                                <option value="cpl">কর্পোরাল / এলএস (গ্রেড-১৩ সমতুল্য)</option>
+                                <option value="sgt" selected>সার্জেন্ট / পেটি অফিসার (গ্রেড-১০ সমতুল্য)</option>
+                                <option value="wo">ওয়ারেন্ট অফিসার / সিপিও (৯ম গ্রেড সমতুল্য)</option>
+                                <option value="swo">সিনিয়র ওয়ারেন্ট অফিসার / এসসিপিও</option>
+                                <option value="mwo">মাস্টার ওয়ারেন্ট অফিসার / এমসিপিও</option>
+                            </select>
+                            <p id="scaleInfoBadge" class="mt-1.5 text-xs text-army-700 bg-army-50 border border-army-200 rounded-lg px-2.5 py-1.5 font-medium">
+                                স্কেল তথ্য লোড হচ্ছে...
+                            </p>
+                        </div>
+
+                        <!-- Current Basic Pay Dropdown (Auto-populated) -->
+                        <div>
+                            <label for="currentBasicSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                বর্তমান মূল বেতন (৩০/০৬/২০২৬ তারিখে ধাপ অনুযায়ী) <span class="text-red-500">*</span>
+                            </label>
+                            <select id="currentBasicSelect" onchange="calculateAll()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-900 focus:border-army-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-army-600/20 transition">
+                                <!-- Populated via JS -->
+                            </select>
+                        </div>
+
+                        <!-- Service Duration in Current Rank (6 months condition) -->
+                        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/90">
+                            <label for="incEligibleSelect" class="block text-sm font-bold text-slate-800 mb-1.5">
+                                বর্তমান র‍্যাংকে পদোন্নতি / যোগদানের সময়কাল (৩০ জুন ২০২৬ পর্যন্ত)
+                            </label>
+                            <select id="incEligibleSelect" onchange="calculateAll()" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-semibold text-slate-900 focus:border-army-600 focus:outline-none focus:ring-2 focus:ring-army-600/20 transition">
+                                <option value="yes" selected>৬ মাস বা তার বেশি সময় ধরে এই র‍্যাংকে আছেন (০১ জুলাই ২০২৬-এ ১টি বার্ষিক ইনক্রিমেন্ট পাবেন)</option>
+                                <option value="no">৬ মাসের কম সময় হয়েছে (নতুন পদোন্নতি/নিয়োগ — ০১ জুলাই ইনক্রিমেন্ট পাবেন না)</option>
+                            </select>
+                            <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                                <strong class="text-army-800">বিঃদ্রঃ</strong> ৩০ জুন ২০২৬ তারিখে আপনার বর্তমান পদে চাকরিকাল কমপক্ষে ৬ মাস পূর্ণ হলে ০১ জুলাই ২০২৬-এ ১টি বার্ষিক ইনক্রিমেন্ট যোগ হবে; ৬ মাসের কম হলে যোগ হবে না।
+                            </p>
+                        </div>
+
+                        <!-- Total Service Length (For Defence Service Allowance) -->
+                        <div>
+                            <label for="serviceYearsSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                মোট চাকরির বয়স (প্রতিরক্ষা সার্ভিস ভাতার জন্য)
+                            </label>
+                            <select id="serviceYearsSelect" onchange="calculateAll()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-army-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-army-600/20 transition">
+                                <option value="0_5">০ হইতে ৫ বছর পর্যন্ত</option>
+                                <option value="5_10">৫+ হইতে ১০ বছর পর্যন্ত</option>
+                                <option value="10_15" selected>১০+ হইতে ১৫ বছর পর্যন্ত</option>
+                                <option value="15_20">১৫+ হইতে ২০ বছর পর্যন্ত</option>
+                                <option value="20_plus">২০+ বছর ও তদূর্ধ্ব</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Phase Selection & Allowances -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-800 text-white px-5 py-3.5 flex items-center justify-between">
+                        <h2 class="font-semibold text-base flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-amber-500 text-slate-900 text-xs font-bold flex items-center justify-center">২</span>
+                            ধাপ (কিস্তি) ও ভাতাদির তথ্য
+                        </h2>
+                        <span class="text-xs text-slate-300">অধ্যায়-৪ অনুযায়ী</span>
+                    </div>
+
+                    <div class="p-5 space-y-4">
+                        <!-- Active Phase Selector -->
+                        <div>
+                            <label for="phaseSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                                কোন ধাপের বিস্তারিত বেতন-ভাতা দেখতে চান তা সিলেক্ট করুন
+                            </label>
+                            <select id="phaseSelect" onchange="calculateAll()" class="w-full rounded-xl border-2 border-army-600 bg-army-50/60 px-3.5 text-sm font-bold text-army-900 focus:outline-none focus:ring-2 focus:ring-army-600/30 transition">
+                                <option value="old_scale">বর্তমান বেতন (পুরোনো জেএসআই ০১/২০১৬ — প্রণোদনা ও ভাতাসহ)</option>
+                                <option value="phase1" selected>১ম ধাপ: ০১ জুলাই ২০২৬ – ৩১ ডিসেম্বর ২০২৬ (৫০% / ৪০% কিস্তি)</option>
+                                <option value="phase2">২য় ধাপ: ০১ জানুয়ারি ২০২৭ – ৩০ জুন ২০২৭ (৭৫% / ৭০% কিস্তি)</option>
+                                <option value="phase3">৩য় ধাপ: ০১ জুলাই ২০২৭ – ৩১ ডিসেম্বর ২০২৭ (১০০% মূল বেতন)</option>
+                                <option value="phase4">৪র্থ ধাপ: ০১ জানুয়ারি ২০২৮ হইতে (১০০% মূল বেতন + বর্ধিত ভাতা)</option>
+                            </select>
+                        </div>
+
+                        <!-- Marital Status & Govt Quarter -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="maritalSelect" class="block text-xs font-semibold text-slate-600 mb-1">বৈবাহিক অবস্থা</label>
+                                <select id="maritalSelect" onchange="calculateAll()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800 focus:border-army-600 focus:outline-none">
+                                    <option value="married" selected>বিবাহিত</option>
+                                    <option value="unmarried">অবিবাহিত</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="quarterSelect" class="block text-xs font-semibold text-slate-600 mb-1">সরকারি পারিবারিক বাসা</label>
+                                <select id="quarterSelect" onchange="calculateAll()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800 focus:border-army-600 focus:outline-none">
+                                    <option value="no" selected>বরাদ্দ নেই (বাসা ভাড়া প্রাপ্য)</option>
+                                    <option value="yes">সরকারি বাসা বরাদ্দ আছে</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Posting Location (For House Rent & Conveyance) -->
+                        <div id="locationWrapper">
+                            <label for="locationSelect" class="block text-xs font-semibold text-slate-600 mb-1">কর্মস্থল এলাকা (বাড়ি ভাড়া ও যাতায়াত ভাতার জন্য)</label>
+                            <select id="locationSelect" onchange="calculateAll()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800 focus:border-army-600 focus:outline-none">
+                                <option value="dhaka">ঢাকা উত্তর ও দক্ষিণ সিটি কর্পোরেশন</option>
+                                <option value="other_city">অন্যান্য সিটি কর্পোরেশন ও কক্সবাজার/সাভার পৌর এলাকা</option>
+                                <option value="others" selected>অন্যান্য স্থান (ক্যান্টনমেন্ট / উপজেলা / অন্যান্য)</option>
+                            </select>
+                        </div>
+
+                        <!-- Age & Children Count -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="ageSelect" class="block text-xs font-semibold text-slate-600 mb-1">সদস্যের বয়স (চিকিৎসা ভাতা)</label>
+                                <select id="ageSelect" onchange="calculateAll()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800 focus:border-army-600 focus:outline-none">
+                                    <option value="under50" selected>৫০ বছর পর্যন্ত</option>
+                                    <option value="over50">৫০ বছর ১ দিন – ৬০ বছর</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="childrenSelect" class="block text-xs font-semibold text-slate-600 mb-1">শিক্ষা সহায়ক ভাতা (সন্তান)</label>
+                                <select id="childrenSelect" onchange="calculateAll()" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm font-medium text-slate-800 focus:border-army-600 focus:outline-none">
+                                    <option value="0">০ জন (প্রযোজ্য নয়)</option>
+                                    <option value="1">১ জন সন্তান (৫০০ ৳)</option>
+                                    <option value="2" selected>২ জন বা তদূর্ধ্ব (১,০০০ ৳)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Optional / Conditional Allowances -->
+                        <div class="pt-2 border-t border-slate-100 space-y-2.5">
+                            <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">অতিরিক্ত / প্রযোজ্য ভাতাসমূহ</p>
+                            
+                            <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100/70 transition">
+                                <span class="text-xs sm:text-sm font-medium text-slate-700">টিফিন ভাতা (কর্পোরাল ও তদনিম্ন, ফ্রি টিফিন না পেলে)</span>
+                                <input type="checkbox" id="tiffinCheck" checked onchange="calculateAll()" class="w-4 h-4 text-army-600 rounded focus:ring-army-500">
+                            </label>
+
+                            <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100/70 transition">
+                                <span class="text-xs sm:text-sm font-medium text-slate-700">মোবাইল ভাতা (১৫০ ৳ - জানুয়ারি ২০২৮ হতে কার্যকর)</span>
+                                <input type="checkbox" id="mobileCheck" checked onchange="calculateAll()" class="w-4 h-4 text-army-600 rounded focus:ring-army-500">
+                            </label>
+
+                            <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100/70 transition">
+                                <span class="text-xs sm:text-sm font-medium text-slate-700">কিট আপ-কিপ ও রক্ষণাবেক্ষণ ভাতা</span>
+                                <input type="checkbox" id="kitCheck" checked onchange="calculateAll()" class="w-4 h-4 text-army-600 rounded focus:ring-army-500">
+                            </label>
+
+                            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                                <label for="hillHaorSelect" class="block text-xs font-semibold text-slate-700 mb-1">পাহাড়ি / হাওড়-দ্বীপ-চর ভাতা (যদি প্রযোজ্য হয়)</label>
+                                <select id="hillHaorSelect" onchange="calculateAll()" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs sm:text-sm font-medium text-slate-800 focus:outline-none">
+                                    <option value="none" selected>প্রযোজ্য নয় (সাধারণ এলাকা)</option>
+                                    <option value="hill_sadar">পার্বত্য জেলা সদর ও সদর উপজেলা (২০%)</option>
+                                    <option value="hill_other">পার্বত্য জেলার অন্যান্য উপজেলা (২০%)</option>
+                                    <option value="haor">হাওড় / দ্বীপ / চর এলাকা (২০% - জানু ২০২৮ হতে)</option>
+                                </select>
+                            </div>
+
+                            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                                <label for="swpInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                                    সার্ভিস ওয়ার্দিনেস বেতন (টাকার অঙ্কে, সৈনিক-সার্জেন্ট প্রযোজ্য হলে)
+                                </label>
+                                <input type="number" id="swpInput" min="0" step="10" value="0" oninput="calculateAll()" placeholder="যেমন: 0 বা 500" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-800 focus:border-army-600 focus:outline-none">
+                                <p class="text-[11px] text-slate-500 mt-1">গেজেট অধ্যায়-২ অনুচ্ছেদ ১৪ অনুযায়ী ৩০/০৬/২০২৬ তারিখে আহরিত অঙ্ক দিন (০১ জানু ২০২৮ হতে ১০% বৃদ্ধি পাবে)।</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Calculation Results -->
+            <div class="lg:col-span-7 space-y-6">
+
+                <!-- Top Highlight Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                    <!-- Card 0: Current Salary under Old JSI 01/2016 (With Automatic Incentive) -->
+                    <div onclick="selectPhaseCard('old_scale')" id="oldScaleSummaryCard" class="sm:col-span-5 cursor-pointer bg-white rounded-2xl p-4 sm:p-5 border-2 border-slate-300 hover:border-army-600 shadow-sm transition print-shadow-none flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-1 mb-2">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-800">
+                                    বর্তমান বেতন (পুরোনো জেএসআই ০১/২০১৬)
+                                </span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mb-1.5">নতুন জেএসআই ছাড়া ৩০ জুন ২০২৬ পর্যন্ত প্রাপ্য (প্রণোদনা অটো যুক্ত):</p>
+                            <div class="flex items-baseline justify-between py-0.5">
+                                <span class="text-xs font-medium text-slate-600">বর্তমান মূল বেতন:</span>
+                                <span id="cardOldBasic" class="num-safe text-base font-bold text-slate-800">১৬,০০০ ৳</span>
+                            </div>
+                            <div class="flex items-baseline justify-between py-0.5">
+                                <span class="text-xs font-medium text-slate-600">বিশেষ সুবিধা / প্রণোদনা:</span>
+                                <span id="cardOldIncentive" class="num-safe text-sm font-bold text-amber-700">+১,৬০০ ৳</span>
+                            </div>
+                            <div class="flex items-baseline justify-between py-0.5">
+                                <span class="text-xs font-medium text-slate-600">বর্তমান ভাতাদি:</span>
+                                <span id="cardOldAllow" class="num-safe text-sm font-semibold text-slate-700">১০,০০০ ৳</span>
+                            </div>
+                        </div>
+                        <div class="mt-2 pt-2 border-t border-slate-200 flex items-baseline justify-between">
+                            <span class="text-xs font-bold text-slate-800">মোট প্রাপ্ত (প্রণোদনা সহ):</span>
+                            <span id="cardOldGross" class="num-safe text-xl font-extrabold text-slate-900">২৭,৬০০ ৳</span>
+                        </div>
+                        <p class="text-[11px] text-army-700 font-medium mt-1">* ক্লিক করে বর্তমান বেতনের ব্রেকডাউন দেখুন</p>
+                    </div>
+
+                    <!-- Selected Phase Pay -->
+                    <div class="sm:col-span-7 bg-gradient-to-br from-army-800 to-army-900 text-white rounded-2xl p-4 sm:p-5 shadow-md border border-army-700 relative flex flex-col justify-between">
+                        <div>
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span id="activePhaseBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-950">
+                                    ১ম ধাপ (জুলাই – ডিসেম্বর ২০২৬)
+                                </span>
+                                <span id="installmentRateBadge" class="text-xs font-semibold text-army-100 bg-white/15 px-2.5 py-1 rounded-md">
+                                    বর্ধিত বেতনের ৫০% কিস্তি + ১০০% ইনক্রিমেন্ট
+                                </span>
+                            </div>
+
+                            <div class="mt-3.5 grid grid-cols-2 gap-3 items-end">
+                                <div>
+                                    <span class="text-xs text-army-200 block">প্রাপ্য মূল বেতন (Basic Pay)</span>
+                                    <span id="cardActiveBasic" class="num-safe text-2xl sm:text-3xl font-bold text-white tracking-tight">২৫,৬০০ ৳</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-xs text-amber-300 block">সর্বমোট প্রাপ্য (মূল বেতন + ভাতা)</span>
+                                    <span id="cardActiveGross" class="num-safe text-2xl sm:text-3xl font-bold text-amber-400 tracking-tight">৩৫,৬০০ ৳</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 pt-2.5 border-t border-white/15 flex flex-wrap items-center justify-between text-xs text-army-100 gap-2">
+                            <span>২০২৬ স্কেলে নির্ধারিত ধাপ: <strong id="cardFixationStep" class="num-safe text-white">৩২,০০০ ৳ (ধাপ ১)</strong></span>
+                            <span class="bg-emerald-500/20 border border-emerald-400/30 px-2.5 py-0.5 rounded-md text-emerald-200">
+                                পুরোনো স্কেলের চেয়ে বৃদ্ধি: <strong id="cardNetIncrease" class="num-safe text-emerald-300 font-bold">+৯,৬০০ ৳</strong>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step-by-Step Fixation Formula Breakdown -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 print-shadow-none">
+                    <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 rounded-t-2xl flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-army-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+                            জেএসআই ০১/২০২৬ অনুযায়ী পে-ফিক্সেশন বিশ্লেষণ (ধাপে ধাপে)
+                        </h3>
+                    </div>
+                    <div class="p-5">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                <span class="text-xs text-slate-500 block">৩০/০৬/২০২৬ মূল বেতন</span>
+                                <span id="stepOldBasic" class="num-safe text-base font-bold text-slate-800 mt-0.5">১৬,০০০ ৳</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                <span class="text-xs text-slate-500 block">প্রারম্ভিক ধাপের পার্থক্য</span>
+                                <span id="stepDiff" class="num-safe text-base font-bold text-slate-800 mt-0.5">০ ৳</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-army-50 border border-army-200">
+                                <span class="text-xs text-army-700 block">২০২৬ স্কেলে ফিক্সেশন ধাপ</span>
+                                <span id="stepFixation" class="num-safe text-base font-bold text-army-900 mt-0.5">৩২,০০০ ৳</span>
+                            </div>
+                            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                                <span class="text-xs text-amber-800 block">০১/০৭/২০২৬ ইনক্রিমেন্ট</span>
+                                <span id="stepInc" class="num-safe text-base font-bold text-amber-900 mt-0.5">+১,৬০০ ৳</span>
+                            </div>
+                        </div>
+
+                        <div id="formulaExplanation" class="mt-3.5 text-xs sm:text-sm text-slate-600 bg-slate-50 rounded-xl p-3.5 border border-slate-200/70 leading-relaxed">
+                            <!-- Filled dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- All Phases Comparison Table -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 print-shadow-none">
+                    <div class="px-5 py-3.5 bg-army-800 text-white rounded-t-2xl flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                        <h3 class="font-bold text-sm sm:text-base">বর্তমান ও নতুন সকল ধাপের বেতন-ভাতার তুলনামূলক ছক</h3>
+                        <span class="text-xs text-army-200">যেকোনো সারিতে ক্লিক করে বিস্তারিত দেখুন</span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 text-xs font-bold border-b border-slate-200">
+                                    <th class="py-3 px-4">সময়কাল ও ধাপ</th>
+                                    <th class="py-3 px-3 text-center">কিস্তির হার</th>
+                                    <th class="py-3 px-3 text-right">মূল বেতন</th>
+                                    <th class="py-3 px-3 text-right">মোট ভাতাদি</th>
+                                    <th class="py-3 px-3 text-right">সর্বমোট প্রাপ্য</th>
+                                    <th class="py-3 px-4 text-right">নীট বৃদ্ধি</th>
+                                </tr>
+                            </thead>
+                            <tbody id="phasesTableBody" class="divide-y divide-slate-200 text-xs sm:text-sm">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="px-4 py-3 bg-amber-50/80 border-t border-amber-200/70 rounded-b-2xl text-xs text-amber-900 leading-relaxed">
+                        <strong>গেজেট নোট (অনুচ্ছেদ ১-ছ ও ১-জ):</strong> পুরোনো জেএসআই ০১/২০১৬ অনুযায়ী বর্তমান বেতন তুলনায় স্বয়ংক্রিয়ভাবে বিশেষ সুবিধা/প্রণোদনা যুক্ত করা হয়েছে। ০১ জুলাই ২০২৬ থেকে নতুন বেতনে কোনো প্রণোদনা/বিশেষ সুবিধা প্রযোজ্য নয় এবং ৩১ ডিসেম্বর ২০২৭ পর্যন্ত ভাতাদি পুরোনো হারে/অঙ্কে প্রদেয় হবে। ০১ জানুয়ারি ২০২৮ তারিখ থেকে জেএসআই ০১/২০২৬ অনুযায়ী বর্ধিত হারে সকল ভাতাদি কার্যকর হবে।
+                    </div>
+                </div>
+
+                <!-- Detailed Allowance Breakdown for Selected Phase -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 print-shadow-none">
+                    <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 rounded-t-2xl flex flex-wrap items-center justify-between gap-2">
+                        <h3 id="breakdownTitle" class="font-bold text-slate-800 text-sm sm:text-base">
+                            নির্বাচিত ধাপের বেতন ও ভাতাদির বিস্তারিত বিবরণী
+                        </h3>
+                        <span id="breakdownRateTag" class="text-xs font-semibold px-3 py-1 rounded-md bg-army-100 text-army-800">
+                            পুরোনো ভাতার হার প্রযোজ্য
+                        </span>
+                    </div>
+
+                    <div class="p-5">
+                        <div class="divide-y divide-slate-100 text-sm" id="allowanceBreakdownList">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Special Disclaimer / Caution Note -->
+                <div class="bg-rose-50/90 border-l-4 border-rose-500 rounded-2xl p-4 sm:p-5 shadow-sm print-shadow-none">
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+                                <line x1="12" x2="12" y1="9" y2="13"/>
+                                <line x1="12" x2="12.01" y1="17" y2="17"/>
+                            </svg>
+                        </div>
+                        <div class="text-xs sm:text-sm text-rose-950 leading-relaxed">
+                            <h4 class="font-bold text-rose-900 mb-1">বিশেষ দ্রষ্টব্য ও সতর্কবার্তা:</h4>
+                            <p>
+                                এই ক্যালকুলেটরটি যৌথ বাহিনী নির্দেশাবলি ০১/২০২৬ (JSI 01/2026)-এর সাধারণ বিধিমালা অনুসরণে তৈরি করা হয়েছে। ব্যক্তিগত চাকরির রেকর্ড, টাইম স্কেল/উচ্চতর গ্রেড, বিশেষ নিযুক্তি ভাতা বা ভগ্নাংশ রাউন্ডিংয়ের কারণে প্রকৃত বেতন বিলের সাথে সামান্য তারতম্য বা অনিচ্ছাকৃত হিসাবগত ভুল থাকতে পারে। তাই চূড়ান্ত বেতন নির্ধারণের জন্য অবশ্যই নিজ নিজ ইউনিট/সংশ্লিষ্ট <strong>এফসি / এসএফপিও / এসএফসি অফিসের iBAS++</strong> বিবরণী যাচাই করার জন্য অনুরোধ করা হলো।
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-slate-600 border-t border-slate-200 mt-6">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-army-800 text-white font-bold text-xs sm:text-sm shadow-sm mb-2.5">
+            <span>Created by SIAM</span>
+        </div>
+        <p class="text-slate-600">তথ্যসূত্র: গণপ্রজাতন্ত্রী বাংলাদেশ সরকার, প্রতিরক্ষা মন্ত্রণালয় — যৌথ বাহিনী নির্দেশাবলি ০১/২০২৬ (JSI 01/2026) ও জাতীয় বেতনস্কেল ২০২৬।</p>
+        <p class="mt-1 text-slate-500">বিঃদ্রঃ এই ক্যালকুলেটরটি শুধুমাত্র তথ্য ও প্রাথমিক হিসাব সহজীকরণের জন্য প্রস্তুতকৃত।</p>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // 1. MASTER PAY SCALE & ALLOWANCE DATA (JSI 01/2016 & JSI 01/2026)
+        // =========================================================================
+        const RANKS_DATA = {
+            sainik: {
+                id: 'sainik',
+                name: 'সৈনিক / ওডি / এসি-১',
+                category: 'OR', // 50% Phase 1, 75% Phase 2
+                dsaKey: 'sainik',
+                hrCategory: 'sainik',
+                oldScaleLabel: '৯,০০০ – ২১,৮০০ ৳ (১৯ ধাপ)',
+                newScaleLabel: '২১,৪০০ – ৫১,৯০০ ৳ (১৯ ধাপ)',
+                scale2016: [9000, 9450, 9930, 10430, 10960, 11510, 12090, 12700, 13340, 14010, 14720, 15460, 16240, 17060, 17920, 18820, 19770, 20760, 21800],
+                scale2026: [21400, 22500, 23600, 24800, 26100, 27400, 28700, 30200, 31700, 33200, 34900, 36700, 38500, 40400, 42400, 44500, 46800, 49100, 51900]
+            },
+            lcpl: {
+                id: 'lcpl',
+                name: 'ল্যান্স কর্পোরাল / এবি / এলএসি',
+                category: 'OR',
+                dsaKey: 'lcpl',
+                hrCategory: 'nco',
+                oldScaleLabel: '১০,২০০ – ২৪,৬৮০ ৳ (১৯ ধাপ)',
+                newScaleLabel: '২৩,৫০০ – ৫৬,৮০০ ৳ (১৯ ধাপ)',
+                scale2016: [10200, 10710, 11250, 11820, 12420, 13050, 13710, 14400, 15120, 15880, 16680, 17520, 18400, 19320, 20290, 21310, 22380, 23500, 24680],
+                scale2026: [23500, 24700, 26000, 27300, 28600, 30000, 31500, 33100, 34800, 36500, 38300, 40200, 42300, 44400, 46600, 48900, 51300, 53900, 56800]
+            },
+            cpl: {
+                id: 'cpl',
+                name: 'কর্পোরাল / এলএস',
+                category: 'OR',
+                dsaKey: 'cpl',
+                hrCategory: 'nco',
+                oldScaleLabel: '১১,০০০ – ২৬,৫৯০ ৳ (১৯ ধাপ)',
+                newScaleLabel: '২৪,০০০ – ৫৮,০০০ ৳ (১৯ ধাপ)',
+                scale2016: [11000, 11550, 12130, 12740, 13380, 14050, 14760, 15500, 16280, 17100, 17960, 18860, 19810, 20810, 21860, 22960, 24110, 25320, 26590],
+                scale2026: [24000, 25200, 26500, 27800, 29200, 30700, 32200, 33800, 35500, 37300, 39100, 41100, 43200, 45300, 47600, 49900, 52400, 55100, 58000]
+            },
+            sgt: {
+                id: 'sgt',
+                name: 'সার্জেন্ট / পেটি অফিসার',
+                category: 'OR',
+                dsaKey: 'sgt',
+                hrCategory: 'nco',
+                oldScaleLabel: '১৬,০০০ – ৩৮,৬৪০ ৳ (১৯ ধাপ)',
+                newScaleLabel: '৩২,০০০ – ৭৭,৩০০ ৳ (১৯ ধাপ)',
+                scale2016: [16000, 16800, 17640, 18530, 19460, 20440, 21470, 22550, 23680, 24870, 26120, 27430, 28810, 30260, 31780, 33370, 35040, 36800, 38640],
+                scale2026: [32000, 33600, 35300, 37100, 38900, 40900, 42900, 45100, 47300, 49700, 52200, 54800, 57500, 60400, 63400, 66600, 69900, 73400, 77300]
+            },
+            wo: {
+                id: 'wo',
+                name: 'ওয়ারেন্ট অফিসার / সিপিও',
+                category: 'JCO', // 40% Phase 1, 70% Phase 2
+                dsaKey: 'wo',
+                hrCategory: 'jco',
+                oldScaleLabel: '২২,০০০ – ৪৮,১২০ ৳ (১৭ ধাপ)',
+                newScaleLabel: '৪৪,০০০ – ৯৬,১০০ ৳ (১৭ ধাপ)',
+                scale2016: [22000, 23100, 24260, 25480, 26760, 28100, 29510, 30990, 32540, 34170, 35880, 37680, 39570, 41550, 43630, 45820, 48120],
+                scale2026: [44000, 46200, 48600, 51000, 53500, 56200, 59000, 62000, 65100, 68300, 71700, 75300, 79100, 83000, 87200, 91500, 96100]
+            },
+            swo: {
+                id: 'swo',
+                name: 'সিনিয়র ওয়ারেন্ট অফিসার / এসসিপিও',
+                category: 'JCO',
+                dsaKey: 'swo',
+                hrCategory: 'jco',
+                oldScaleLabel: '২২,২৫০ – ৫০,৫৬০ ৳ (১৮ ধাপ)',
+                newScaleLabel: '৪৪,৫০০ – ১,০১,২০০ ৳ (১৮ ধাপ)',
+                scale2016: [22250, 23360, 24520, 25740, 27020, 28370, 29780, 31260, 32820, 34460, 36180, 37980, 39880, 41870, 43960, 46160, 48460, 50560],
+                scale2026: [44500, 46800, 49100, 51500, 54100, 56800, 59600, 62600, 65700, 69000, 72400, 76000, 79800, 83800, 88000, 92400, 97000, 101200]
+            },
+            mwo: {
+                id: 'mwo',
+                name: 'মাস্টার ওয়ারেন্ট অফিসার / এমসিপিও',
+                category: 'JCO',
+                dsaKey: 'mwo',
+                hrCategory: 'jco',
+                oldScaleLabel: '২২,৫০০ – ৫৩,০৬০ ৳ (১৯ ধাপ)',
+                newScaleLabel: '৪৫,০০০ – ১,০৬,২০০ ৳ (১৯ ধাপ)',
+                scale2016: [22500, 23630, 24810, 26050, 27350, 28720, 30150, 31660, 33240, 34910, 36650, 38480, 40410, 42430, 44550, 46780, 49120, 51570, 53060],
+                scale2026: [45000, 47300, 49700, 52100, 54700, 57500, 60300, 63400, 66500, 69900, 73300, 77000, 80900, 84900, 89100, 93600, 98300, 103200, 106200]
+            }
+        };
+
+        // Defence Service Allowance (JSI 01/2026 Chapter 4, Section 8)
+        const DSA_TABLE = {
+            mwo: { old: 5500, new: 6600 },
+            swo: { old: 5450, new: 6540 },
+            wo:  { old: 5425, new: 6510 },
+            sgt: {
+                '0_5': { old: 2700, new: 3240 },
+                '5_10': { old: 3200, new: 3840 },
+                '10_15': { old: 3800, new: 4560 },
+                '15_20': { old: 4500, new: 5400 },
+                '20_plus': { old: 5400, new: 6480 }
+            },
+            cpl: {
+                '0_5': { old: 1900, new: 2280 },
+                '5_10': { old: 2300, new: 2760 },
+                '10_15': { old: 2800, new: 3360 },
+                '15_20': { old: 3400, new: 4080 },
+                '20_plus': { old: 4000, new: 4800 }
+            },
+            lcpl: {
+                '0_5': { old: 1800, new: 2160 },
+                '5_10': { old: 2200, new: 2640 },
+                '10_15': { old: 2700, new: 3240 },
+                '15_20': { old: 3200, new: 3840 },
+                '20_plus': { old: 3800, new: 4560 }
+            },
+            sainik: {
+                '0_5': { old: 1500, new: 1800 },
+                '5_10': { old: 1800, new: 2160 },
+                '10_15': { old: 2200, new: 2640 },
+                '15_20': { old: 2500, new: 3000 },
+                '20_plus': { old: 3000, new: 3600 }
+            }
+        };
+
+        // =========================================================================
+        // 2. UTILITY FUNCTIONS (BENGALI DIGITS & CURRENCY FORMATTING)
+        // =========================================================================
+        const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+
+        function toBn(num) {
+            if (num === null || num === undefined || isNaN(num)) return '০';
+            const rounded = Math.round(num);
+            const formatted = rounded.toLocaleString('en-IN');
+            return formatted.replace(/\d/g, d => bnDigits[d]);
+        }
+
+        function formatTk(num) {
+            return `${toBn(num)} ৳`;
+        }
+
+        // =========================================================================
+        // 3. POPULATE STEP DROPDOWN WHEN RANK CHANGES
+        // =========================================================================
+        function onRankChange() {
+            const rankKey = document.getElementById('rankSelect').value;
+            const rank = RANKS_DATA[rankKey];
+            const basicSelect = document.getElementById('currentBasicSelect');
+            const scaleBadge = document.getElementById('scaleInfoBadge');
+
+            scaleBadge.innerHTML = `পূর্বের স্কেল: <strong>${rank.oldScaleLabel}</strong> &rarr; নতুন স্কেল: <strong>${rank.newScaleLabel}</strong>`;
+
+            // Save previously selected step index if possible
+            const prevIndex = basicSelect.selectedIndex >= 0 ? basicSelect.selectedIndex : 0;
+            basicSelect.innerHTML = '';
+
+            rank.scale2016.forEach((amount, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = `ধাপ ${toBn(index + 1)} — ${formatTk(amount)}`;
+                basicSelect.appendChild(option);
+            });
+
+            // Select a realistic default step (e.g., step 10 for Sgt, or preserve index)
+            if (prevIndex < rank.scale2016.length) {
+                basicSelect.selectedIndex = prevIndex;
+            } else {
+                basicSelect.selectedIndex = 0;
+            }
+
+            calculateAll();
+        }
+
+        // =========================================================================
+        // 4. HOUSE RENT & ALLOWANCE CALCULATION ENGINE
+        // =========================================================================
+        function getHouseRentRate(hrCategory, marital, quarter, location) {
+            if (marital === 'unmarried') {
+                return 0.20;
+            }
+            if (quarter === 'yes') {
+                // Married + Govt Quarter allotted: Sgt & below gets 20%, JCO gets 0%
+                return (hrCategory === 'jco') ? 0.0 : 0.20;
+            }
+            // Married + No Govt Quarter
+            const table = {
+                sainik: { dhaka: 0.60, other_city: 0.50, others: 0.45 },
+                nco:    { dhaka: 0.50, other_city: 0.40, others: 0.35 },
+                jco:    { dhaka: 0.45, other_city: 0.35, others: 0.30 }
+            };
+            return table[hrCategory][location] || 0.35;
+        }
+
+        function computeAllowances(params) {
+            const {
+                rank,
+                basicForHR, // On 30/06/2026 till Dec 2027, New Basic from Jan 2028
+                isNewAllowanceEra, // true for Phase 4 (01 Jan 2028 onwards)
+                serviceYears,
+                marital,
+                quarter,
+                location,
+                ageGroup,
+                childrenCount,
+                hasTiffin,
+                hasMobile,
+                hasKit,
+                hillHaor,
+                swpOld
+            } = params;
+
+            const items = [];
+
+            // 1. Service Worthiness Pay (সার্ভিস ওয়ার্দিনেস বেতন - সৈনিক থেকে সার্জেন্ট)
+            let swp = 0;
+            if (rank.category === 'OR' && swpOld > 0) {
+                swp = isNewAllowanceEra ? Math.round(swpOld * 1.10) : swpOld;
+                items.push({
+                    label: 'সার্ভিস ওয়ার্দিনেস বেতন',
+                    note: isNewAllowanceEra ? '৩০/০৬/২০২৬ অঙ্কের সাথে ১০% যোগ' : '৩০/০৬/২০২৬ তারিখের অঙ্ক',
+                    amount: swp
+                });
+            }
+
+            // Base for percentage allowances (Basic + SWP per Chapter 2, Sec 14-Kha)
+            const effectiveBase = basicForHR + swp;
+
+            // 2. Defence Service Allowance (প্রতিরক্ষা সার্ভিস ভাতা)
+            let dsa = 0;
+            if (rank.category === 'JCO') {
+                dsa = isNewAllowanceEra ? DSA_TABLE[rank.dsaKey].new : DSA_TABLE[rank.dsaKey].old;
+            } else {
+                dsa = isNewAllowanceEra ? DSA_TABLE[rank.dsaKey][serviceYears].new : DSA_TABLE[rank.dsaKey][serviceYears].old;
+            }
+            items.push({
+                label: 'প্রতিরক্ষা সার্ভিস ভাতা',
+                note: isNewAllowanceEra ? 'জেএসআই ০১/২০২৬ নির্ধারিত হার' : '৩০/০৬/২০২৬ হার (৩১ ডিসে ২০২৭ পর্যন্ত)',
+                amount: dsa
+            });
+
+            // 3. House Rent Allowance (বাড়ি ভাড়া ভাতা)
+            const hrRate = getHouseRentRate(rank.hrCategory, marital, quarter, location);
+            const houseRent = Math.round(effectiveBase * hrRate);
+            const hrPercentText = toBn(Math.round(hrRate * 100));
+            items.push({
+                label: `বাড়ি ভাড়া ভাতা (${hrPercentText}%)`,
+                note: isNewAllowanceEra
+                    ? `নতুন মূল বেতনের ${hrPercentText}% হারে`
+                    : `৩০/০৬/২০২৬ মূল বেতনের ${hrPercentText}% অঙ্কে (গেজেট অনুঃ ১-ছ)`,
+                amount: houseRent
+            });
+
+            // 4. Medical Allowance (চিকিৎসা ভাতা)
+            let medical = 1500;
+            if (isNewAllowanceEra) {
+                medical = (ageGroup === 'over50') ? 4000 : 3000;
+            }
+            items.push({
+                label: 'চিকিৎসা ভাতা',
+                note: isNewAllowanceEra
+                    ? (ageGroup === 'over50' ? '৫০+ বয়স (৪,০০০ ৳)' : '৫০ বছর পর্যন্ত (৩,০০০ ৳)')
+                    : 'পূর্বের হার (১,৫০০ ৳)',
+                amount: medical
+            });
+
+            // 5. Conveyance Allowance (যাতায়াত ভাতা - কর্পোরাল ও তদনিম্ন, সিটি কর্পোরেশন এলাকায়)
+            const isCplOrBelow = ['sainik', 'lcpl', 'cpl'].includes(rank.id);
+            const isCityCorp = (location === 'dhaka' || location === 'other_city');
+            if (isCplOrBelow && isCityCorp) {
+                const conveyance = isNewAllowanceEra ? 600 : 300;
+                items.push({
+                    label: 'যাতায়াত ভাতা (সিটি কর্পোরেশন)',
+                    note: isNewAllowanceEra ? 'কর্পোরাল ও তদনিম্ন (৬০০ ৳)' : 'পূর্বের হার (৩০০ ৳)',
+                    amount: conveyance
+                });
+            }
+
+            // 6. Tiffin Allowance (টিফিন ভাতা - কর্পোরাল ও তদনিম্ন)
+            if (isCplOrBelow && hasTiffin) {
+                const tiffin = isNewAllowanceEra ? 500 : 200;
+                items.push({
+                    label: 'টিফিন ভাতা',
+                    note: isNewAllowanceEra ? 'নতুন নির্ধারিত হার (৫০০ ৳)' : 'পূর্বের হার (২০০ ৳)',
+                    amount: tiffin
+                });
+            }
+
+            // 7. Education Allowance (শিক্ষা সহায়ক ভাতা)
+            if (childrenCount > 0) {
+                const edu = childrenCount * 500;
+                items.push({
+                    label: `শিক্ষা সহায়ক ভাতা (${toBn(childrenCount)} সন্তান)`,
+                    note: 'সন্তান প্রতি ৫০০ ৳ (সর্বোচ্চ ২ জন)',
+                    amount: edu
+                });
+            }
+
+            // 8. Kit Upkeep Allowance (কিট আপ-কিপ ও রক্ষণাবেক্ষণ ভাতা)
+            if (hasKit) {
+                let kit = 0;
+                if (rank.category === 'JCO') {
+                    kit = isNewAllowanceEra ? 157 : 143;
+                } else {
+                    kit = isNewAllowanceEra ? 143 : 130;
+                }
+                items.push({
+                    label: 'কিট আপ-কিপ ও রক্ষণাবেক্ষণ ভাতা',
+                    note: isNewAllowanceEra ? 'নতুন হার' : 'পূর্বের হার',
+                    amount: kit
+                });
+            }
+
+            // 9. Mobile Allowance (মোবাইল ভাতা - জানুয়ারি ২০২৮ হতে ১৫০ ৳)
+            if (hasMobile && isNewAllowanceEra) {
+                items.push({
+                    label: 'মোবাইল ভাতা',
+                    note: '০১ জানুয়ারি ২০২৮ হইতে কার্যকর (১৫০ ৳)',
+                    amount: 150
+                });
+            }
+
+            // 10. Hill / Haor-Island-Char Allowance (পাহাড়ি / হাওড়-দ্বীপ-চর ভাতা)
+            if (hillHaor !== 'none') {
+                if (hillHaor === 'hill_sadar') {
+                    const cap = isNewAllowanceEra ? 5000 : 3000;
+                    const amt = Math.min(Math.round(effectiveBase * 0.20), cap);
+                    items.push({
+                        label: 'পাহাড়ি ভাতা (জেলা সদর/সদর উপজেলা)',
+                        note: `মূল বেতনের ২০%, সর্বোচ্চ ${formatTk(cap)}`,
+                        amount: amt
+                    });
+                } else if (hillHaor === 'hill_other') {
+                    const cap = isNewAllowanceEra ? 5500 : 5000;
+                    const amt = Math.min(Math.round(effectiveBase * 0.20), cap);
+                    items.push({
+                        label: 'পাহাড়ি ভাতা (অন্যান্য উপজেলা)',
+                        note: `মূল বেতনের ২০%, সর্বোচ্চ ${formatTk(cap)}`,
+                        amount: amt
+                    });
+                } else if (hillHaor === 'haor' && isNewAllowanceEra) {
+                    const amt = Math.min(Math.round(effectiveBase * 0.20), 5000);
+                    items.push({
+                        label: 'হাওড় / দ্বীপ / চর ভাতা',
+                        note: '০১ জানু ২০২৮ হতে কার্যকর (২০%, সর্বোচ্চ ৫,০০০ ৳)',
+                        amount: amt
+                    });
+                }
+            }
+
+            const totalAllowances = items.reduce((sum, item) => sum + item.amount, 0);
+            return { items, totalAllowances };
+        }
+
+        // =========================================================================
+        // 5. MAIN PAY FIXATION & PHASE ENGINE
+        // =========================================================================
+        function selectPhaseCard(phaseKey) {
+            document.getElementById('phaseSelect').value = phaseKey;
+            calculateAll();
+        }
+
+        function calculateAll() {
+            const rankKey = document.getElementById('rankSelect').value;
+            const rank = RANKS_DATA[rankKey];
+            const stepIndex2016 = parseInt(document.getElementById('currentBasicSelect').value, 10) || 0;
+            const incEligible = document.getElementById('incEligibleSelect').value === 'yes';
+            const serviceYears = document.getElementById('serviceYearsSelect').value;
+            const activePhaseKey = document.getElementById('phaseSelect').value;
+
+            const marital = document.getElementById('maritalSelect').value;
+            const quarter = document.getElementById('quarterSelect').value;
+            const location = document.getElementById('locationSelect').value;
+            const ageGroup = document.getElementById('ageSelect').value;
+            const childrenCount = parseInt(document.getElementById('childrenSelect').value, 10) || 0;
+
+            const hasTiffin = document.getElementById('tiffinCheck').checked;
+            const hasMobile = document.getElementById('mobileCheck').checked;
+            const hasKit = document.getElementById('kitCheck').checked;
+            const hillHaor = document.getElementById('hillHaorSelect').value;
+            const swpOld = Math.max(0, parseFloat(document.getElementById('swpInput').value) || 0);
+
+            // Step A: Old Basic Pay (30/06/2026)
+            const currentBasic2016 = rank.scale2016[stepIndex2016];
+            const minBasic2016 = rank.scale2016[0];
+            const minBasic2026 = rank.scale2026[0];
+
+            // Step B: Find Fixation Step on 01/07/2026 (JSI 01/2026 Ch-2 Sec 2-Kha)
+            const diffFromMin = currentBasic2016 - minBasic2016;
+            const targetBasic = minBasic2026 + diffFromMin;
+
+            let fixIdx = rank.scale2026.findIndex(val => val >= targetBasic);
+            if (fixIdx === -1) {
+                fixIdx = rank.scale2026.length - 1;
+            }
+            const fixationBasic = rank.scale2026[fixIdx];
+
+            // Step C: 01/07/2026 Increment (100% payable immediately if eligible)
+            let idxAfter2026Inc = fixIdx;
+            if (incEligible && fixIdx + 1 < rank.scale2026.length) {
+                idxAfter2026Inc = fixIdx + 1;
+            }
+            const fullBasic2026WithInc = rank.scale2026[idxAfter2026Inc];
+            const inc2026Amount = fullBasic2026WithInc - fixationBasic;
+
+            // Step D: 01/07/2027 Next Annual Increment (Phase 3 & 4)
+            let idxAfter2027Inc = idxAfter2026Inc;
+            if (idxAfter2026Inc + 1 < rank.scale2026.length) {
+                idxAfter2027Inc = idxAfter2026Inc + 1;
+            }
+            const fullBasic2027WithInc = rank.scale2026[idxAfter2027Inc];
+
+            // Step E: Phased Installment Rates
+            const rate1 = (rank.category === 'JCO') ? 0.40 : 0.50;
+            const rate2 = (rank.category === 'JCO') ? 0.70 : 0.75;
+            const rate1Label = (rank.category === 'JCO') ? '৪০%' : '৫০%';
+            const rate2Label = (rank.category === 'JCO') ? '৭০%' : '৭৫%';
+
+            const increasedPayPart = fixationBasic - currentBasic2016;
+
+            // Basic Pays across phases
+            const phase1Basic = Math.round(currentBasic2016 + (increasedPayPart * rate1) + inc2026Amount);
+            const phase2Basic = Math.round(currentBasic2016 + (increasedPayPart * rate2) + inc2026Amount);
+            const phase3Basic = fullBasic2027WithInc;
+            const phase4Basic = fullBasic2027WithInc; // Basic remains 100% (next inc on 01 Jul 2028)
+
+            // Allowances calculation (Old Era vs New Era 01 Jan 2028)
+            const baseAllowanceParams = {
+                rank,
+                serviceYears,
+                marital,
+                quarter,
+                location,
+                ageGroup,
+                childrenCount,
+                hasTiffin,
+                hasMobile,
+                hasKit,
+                hillHaor,
+                swpOld
+            };
+
+            const oldEraAllowances = computeAllowances({
+                ...baseAllowanceParams,
+                basicForHR: currentBasic2016,
+                isNewAllowanceEra: false
+            });
+
+            const newEraAllowances = computeAllowances({
+                ...baseAllowanceParams,
+                basicForHR: phase4Basic,
+                isNewAllowanceEra: true
+            });
+
+            // Special Benefit / Incentive (বিশেষ সুবিধা / প্রণোদনা) automatically added ONLY to Old JSI 01/2016 comparison
+            // Standard 10% benefit with minimum 1,000 BDT for OR (Sainik-Sgt) and 1,500 BDT for JCO (WO-MWO); zero in new JSI scales.
+            const minIncentive = (rank.category === 'JCO') ? 1500 : 1000;
+            const oldSpecialBenefit = Math.max(Math.round(currentBasic2016 * 0.10), minIncentive);
+
+            const oldGrossTotal = currentBasic2016 + oldSpecialBenefit + oldEraAllowances.totalAllowances;
+
+            // Build all phases object (including baseline old_scale with automatic Special Benefit)
+            const phases = {
+                old_scale: {
+                    key: 'old_scale',
+                    title: 'বর্তমান বেতন (পুরোনো জেএসআই ০১/২০১৬)',
+                    shortTitle: 'বর্তমান বেতন (প্রণোদনা সহ)',
+                    rateText: '২০১৬ স্কেল + স্বয়ংক্রিয় প্রণোদনা',
+                    basic: currentBasic2016,
+                    specialBenefit: oldSpecialBenefit,
+                    allowanceObj: oldEraAllowances,
+                    gross: oldGrossTotal,
+                    isNewEra: false,
+                    isBaseline: true
+                },
+                phase1: {
+                    key: 'phase1',
+                    title: '১ম ধাপ (০১ জুলাই – ৩১ ডিসেম্বর ২০২৬)',
+                    shortTitle: '১ম ধাপ (জুলাই–ডিসে ২০২৬)',
+                    rateText: `${rate1Label} কিস্তি + ১০০% ইনক্রিমেন্ট`,
+                    basic: phase1Basic,
+                    specialBenefit: 0,
+                    allowanceObj: oldEraAllowances,
+                    gross: phase1Basic + oldEraAllowances.totalAllowances,
+                    isNewEra: false,
+                    isBaseline: false
+                },
+                phase2: {
+                    key: 'phase2',
+                    title: '২য় ধাপ (০১ জানুয়ারি – ৩০ জুন ২০২৭)',
+                    shortTitle: '২য় ধাপ (জানু–জুন ২০২৭)',
+                    rateText: `${rate2Label} কিস্তি + ১০০% ইনক্রিমেন্ট`,
+                    basic: phase2Basic,
+                    specialBenefit: 0,
+                    allowanceObj: oldEraAllowances,
+                    gross: phase2Basic + oldEraAllowances.totalAllowances,
+                    isNewEra: false,
+                    isBaseline: false
+                },
+                phase3: {
+                    key: 'phase3',
+                    title: '৩য় ধাপ (০১ জুলাই – ৩১ ডিসেম্বর ২০২৭)',
+                    shortTitle: '৩য় ধাপ (জুলাই–ডিসে ২০২৭)',
+                    rateText: '১০০% নতুন স্কেল (পুরোনো ভাতা)',
+                    basic: phase3Basic,
+                    specialBenefit: 0,
+                    allowanceObj: oldEraAllowances,
+                    gross: phase3Basic + oldEraAllowances.totalAllowances,
+                    isNewEra: false,
+                    isBaseline: false
+                },
+                phase4: {
+                    key: 'phase4',
+                    title: '৪র্থ ধাপ (০১ জানুয়ারি ২০২৮ হইতে)',
+                    shortTitle: '৪র্থ ধাপ (জানুয়ারি ২০২৮+)',
+                    rateText: '১০০% মূল বেতন + বর্ধিত ভাতা',
+                    basic: phase4Basic,
+                    specialBenefit: 0,
+                    allowanceObj: newEraAllowances,
+                    gross: phase4Basic + newEraAllowances.totalAllowances,
+                    isNewEra: true,
+                    isBaseline: false
+                }
+            };
+
+            const active = phases[activePhaseKey] || phases.phase1;
+
+            // =====================================================================
+            // 6. UPDATE UI ELEMENTS
+            // =====================================================================
+            document.getElementById('cardOldBasic').textContent = formatTk(currentBasic2016);
+            document.getElementById('cardOldIncentive').textContent = `+${formatTk(oldSpecialBenefit)}`;
+            document.getElementById('cardOldAllow').textContent = formatTk(oldEraAllowances.totalAllowances);
+            document.getElementById('cardOldGross').textContent = formatTk(oldGrossTotal);
+
+            // Highlight Card 0 if old_scale is active
+            const oldCard = document.getElementById('oldScaleSummaryCard');
+            if (activePhaseKey === 'old_scale') {
+                oldCard.classList.add('border-army-700', 'bg-army-50/40', 'ring-2', 'ring-army-600/25');
+                oldCard.classList.remove('border-slate-300', 'bg-white');
+            } else {
+                oldCard.classList.remove('border-army-700', 'bg-army-50/40', 'ring-2', 'ring-army-600/25');
+                oldCard.classList.add('border-slate-300', 'bg-white');
+            }
+
+            document.getElementById('activePhaseBadge').textContent = active.title;
+            document.getElementById('installmentRateBadge').textContent = active.rateText;
+            document.getElementById('cardActiveBasic').textContent = formatTk(active.basic);
+            document.getElementById('cardActiveGross').textContent = formatTk(active.gross);
+            document.getElementById('cardFixationStep').textContent = `${formatTk(fixationBasic)} (ধাপ ${toBn(fixIdx + 1)})`;
+
+            const netDiff = active.gross - oldGrossTotal;
+            const diffSign = netDiff >= 0 ? '+' : '';
+            document.getElementById('cardNetIncrease').textContent = active.isBaseline
+                ? 'বর্তমান স্কেল (প্রণোদনা সহ)'
+                : `${diffSign}${formatTk(netDiff)} নীট পরিবর্তন`;
+            // Formula Breakdown Boxes
+            document.getElementById('stepOldBasic').textContent = formatTk(currentBasic2016);
+            document.getElementById('stepDiff').textContent = formatTk(diffFromMin);
+            document.getElementById('stepFixation').textContent = `${formatTk(fixationBasic)} (ধাপ ${toBn(fixIdx + 1)})`;
+            document.getElementById('stepInc').textContent = incEligible ? `+${formatTk(inc2026Amount)}` : '০ ৳ (প্রযোজ্য নয়)';
+
+            document.getElementById('formulaExplanation').innerHTML = `
+                <strong>হিসাবের সূত্র (গেজেট অধ্যায়-২, অনুচ্ছেদ ২-খ):</strong> 
+                ৩০/০৬/২০২৬ তারিখের মূল বেতন (<strong class="num-safe">${formatTk(currentBasic2016)}</strong>) হইতে পূর্বের প্রারম্ভিক ধাপ (<strong class="num-safe">${formatTk(minBasic2016)}</strong>) বিয়োগ করলে পার্থক্য হয় <strong class="num-safe">${formatTk(diffFromMin)}</strong>। 
+                ইহা ২০২৬ স্কেলের প্রারম্ভিক ধাপ (<strong class="num-safe">${formatTk(minBasic2026)}</strong>)-এর সহিত যোগ করলে হয় <strong class="num-safe">${formatTk(targetBasic)}</strong>, যাহা নতুন স্কেলের <strong class="num-safe">ধাপ ${toBn(fixIdx + 1)} (${formatTk(fixationBasic)})</strong>-এ নির্ধারিত হইয়াছে। 
+                ${incEligible
+                    ? `অতঃপর ০১/০৭/২০২৬ তারিখে ১টি বার্ষিক ইনক্রিমেন্ট বাবদ <strong class="num-safe">${formatTk(inc2026Amount)}</strong> যুক্ত হইয়া পূর্ণ স্কেল দাঁড়ায় <strong class="num-safe">${formatTk(fullBasic2026WithInc)}</strong> (ধাপ ${toBn(idxAfter2026Inc + 1)})।`
+                    : `বর্তমান পদে চাকরিকাল ৬ মাসের কম হওয়ায় ০১/০৭/২০২৬ তারিখে বার্ষিক ইনক্রিমেন্ট যুক্ত হয়নি।`
+                }
+            `;
+
+            // Render All Phases Comparison Table
+            const tbody = document.getElementById('phasesTableBody');
+            tbody.innerHTML = '';
+
+            Object.values(phases).forEach(p => {
+                const isSelected = p.key === activePhaseKey;
+                const rowDiff = p.gross - oldGrossTotal;
+                const rowSign = rowDiff >= 0 ? '+' : '';
+                const tr = document.createElement('tr');
+                tr.className = isSelected
+                    ? 'bg-army-50/95 font-semibold text-army-950 border-l-4 border-army-600 cursor-pointer'
+                    : (p.isBaseline ? 'bg-slate-50/90 hover:bg-slate-100/80 text-slate-700 cursor-pointer transition' : 'hover:bg-slate-50 text-slate-800 cursor-pointer transition');
+                tr.onclick = () => {
+                    document.getElementById('phaseSelect').value = p.key;
+                    calculateAll();
+                };
+                tr.innerHTML = `
+                    <td class="py-3 px-4">
+                        <div class="font-bold flex items-center gap-1.5">
+                            <span class="num-safe">${p.shortTitle}</span>
+                            ${isSelected ? '<span class="inline-block w-2 h-2 rounded-full bg-army-600 shrink-0"></span>' : ''}
+                        </div>
+                    </td>
+                    <td class="py-3 px-3 text-center">
+                        <span class="inline-block px-2.5 py-0.5 rounded text-xs font-medium ${p.isBaseline ? 'bg-slate-200 text-slate-800' : (p.isNewEra ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900')}">
+                            ${p.rateText}
+                        </span>
+                    </td>
+                    <td class="py-3 px-3 text-right font-bold text-slate-900"><span class="num-safe">${formatTk(p.basic)}</span></td>
+                    <td class="py-3 px-3 text-right text-slate-700">
+                        <span class="num-safe">${formatTk(p.allowanceObj.totalAllowances + (p.specialBenefit || 0))}</span>
+                        ${p.isBaseline ? '<span class="block text-[10px] text-amber-700 font-semibold">(প্রণোদনা সহ)</span>' : ''}
+                    </td>
+                    <td class="py-3 px-3 text-right font-bold text-army-800"><span class="num-safe">${formatTk(p.gross)}</span></td>
+                    <td class="py-3 px-4 text-right font-bold ${p.isBaseline ? 'text-slate-400' : (rowDiff >= 0 ? 'text-emerald-700' : 'text-rose-600')}">
+                        <span class="num-safe">${p.isBaseline ? '—' : rowSign + formatTk(rowDiff)}</span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Render Detailed Breakdown for Selected Phase
+            document.getElementById('breakdownTitle').textContent = `${active.shortTitle} — বেতন ও ভাতাদির বিস্তারিত বিবরণী`;
+            document.getElementById('breakdownRateTag').textContent = active.isBaseline
+                ? 'পুরোনো জেএসআই ০১/২০১৬ + স্বয়ংক্রিয় প্রণোদনা'
+                : (active.isNewEra
+                    ? '০১ জানুয়ারি ২০২৮ হতে বর্ধিত ভাতার হার (প্রণোদনা নেই)'
+                    : '৩০ জুন ২০২৬-এর ভাতার হার (প্রণোদনা নেই)');
+
+            const listEl = document.getElementById('allowanceBreakdownList');
+            listEl.innerHTML = '';
+
+            // Basic Pay Row
+            const basicItemEl = document.createElement('div');
+            basicItemEl.className = 'py-2.5 flex items-center justify-between bg-army-50/60 px-3.5 rounded-lg mb-1';
+            basicItemEl.innerHTML = `
+                <div>
+                    <span class="font-bold text-army-900">${active.isBaseline ? 'বর্তমান মূল বেতন (পুরোনো জেএসআই ০১/২০১৬)' : 'প্রাপ্য মূল বেতন (Basic Pay)'}</span>
+                    <span class="block text-xs text-slate-500">${active.rateText}</span>
+                </div>
+                <span class="num-safe font-bold text-base text-army-900">${formatTk(active.basic)}</span>
+            `;
+            listEl.appendChild(basicItemEl);
+
+            // Special Benefit / Incentive Row shown ONLY in Old JSI 01/2016 comparison
+            if (active.isBaseline) {
+                const incRowEl = document.createElement('div');
+                incRowEl.className = 'py-2.5 px-3.5 flex items-center justify-between bg-amber-50/80 border border-amber-200/70 rounded-lg my-1';
+                incRowEl.innerHTML = `
+                    <div>
+                        <span class="font-bold text-amber-950">বিশেষ সুবিধা / প্রণোদনা (স্বয়ংক্রিয়ভাবে যুক্ত)</span>
+                        <span class="block text-xs text-amber-800">পুরোনো জেএসআই ০১/২০১৬ অনুযায়ী ৩০ জুন ২০২৬ পর্যন্ত প্রাপ্য (ন্যূনতম ${formatTk(minIncentive)})</span>
+                    </div>
+                    <span class="num-safe font-bold text-amber-900">+${formatTk(active.specialBenefit)}</span>
+                `;
+                listEl.appendChild(incRowEl);
+            }
+
+            // Allowance Items
+            active.allowanceObj.items.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'py-2.5 px-3.5 flex items-center justify-between hover:bg-slate-50 rounded-lg';
+                row.innerHTML = `
+                    <div>
+                        <span class="font-medium text-slate-800">${item.label}</span>
+                        <span class="block text-xs text-slate-400">${item.note}</span>
+                    </div>
+                    <span class="num-safe font-semibold text-slate-800">${formatTk(item.amount)}</span>
+                `;
+                listEl.appendChild(row);
+            });
+
+            // Grand Total Row
+            const totalRow = document.createElement('div');
+            totalRow.className = 'mt-2 pt-3 px-3.5 border-t-2 border-slate-300 flex items-center justify-between bg-slate-100 py-3 rounded-xl';
+            totalRow.innerHTML = `
+                <div>
+                    <span class="font-bold text-base text-slate-900">${active.isBaseline ? 'বর্তমান সর্বমোট প্রাপ্ত বেতন (প্রণোদনা ও ভাতাসহ)' : 'সর্বমোট প্রাপ্য বেতন ও ভাতা'}</span>
+                    <span class="block text-xs text-slate-500">${active.isBaseline ? '৩০ জুন ২০২৬ পর্যন্ত প্রচলিত স্কেল অনুযায়ী' : 'জেএসআই ০১/২০২৬ অনুযায়ী নির্ধারিত (বিশেষ সুবিধা ব্যতীত)'}</span>
+                </div>
+                <span class="num-safe font-bold text-xl text-army-800">${formatTk(active.gross)}</span>
+            `;
+            listEl.appendChild(totalRow);
+        }
+
+        // Reset to sensible defaults
+        function resetForm() {
+            document.getElementById('rankSelect').value = 'sgt';
+            document.getElementById('incEligibleSelect').value = 'yes';
+            document.getElementById('serviceYearsSelect').value = '10_15';
+            document.getElementById('phaseSelect').value = 'phase1';
+            document.getElementById('maritalSelect').value = 'married';
+            document.getElementById('quarterSelect').value = 'no';
+            document.getElementById('locationSelect').value = 'others';
+            document.getElementById('ageSelect').value = 'under50';
+            document.getElementById('childrenSelect').value = '2';
+            document.getElementById('tiffinCheck').checked = true;
+            document.getElementById('mobileCheck').checked = true;
+            document.getElementById('kitCheck').checked = true;
+            document.getElementById('hillHaorSelect').value = 'none';
+            document.getElementById('swpInput').value = '0';
+            onRankChange();
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            onRankChange();
+            // Default to Step 11 (26,120 Tk) for Sergeant to match JSI 01/2026 Gazette Example-2!
+            const rankSelect = document.getElementById('rankSelect');
+            if (rankSelect.value === 'sgt') {
+                document.getElementById('currentBasicSelect').selectedIndex = 10;
+                calculateAll();
+            }
+        });
+    </script>
+</body>
+</html>
